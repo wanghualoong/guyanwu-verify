@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>顾炎武文本校验工具</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">Gu Yanwu Verify</p>
+          <h1>顾炎武文本校验工具</h1>
+          <p class="subtitle">左看原文，右看白话，旁边记校验依据与修改建议。</p>
+        </div>
+
+        <section class="entry-list-wrap">
+          <div class="section-title">
+            <p class="eyebrow">Entry List</p>
+            <h3>条目列表</h3>
+          </div>
+          <div class="entry-list-head">
+            <strong id="listCount">0 条</strong>
+            <button id="exportButton" type="button">导出校验结果</button>
+          </div>
+          <div class="page-controls">
+            <button id="prevPageButton" type="button">上一页</button>
+            <span id="pageLabel">第 1 页</span>
+            <button id="nextPageButton" type="button">下一页</button>
+          </div>
+          <div class="entry-list" id="entryList"></div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="top-tools">
+          <section class="panel overview-panel">
+            <div class="section-title">
+              <p class="eyebrow">Overview</p>
+              <h3>进度概览</h3>
+            </div>
+            <section class="stats" id="stats"></section>
+          </section>
+
+          <section class="panel filters-panel">
+            <div class="section-title">
+              <p class="eyebrow">Filters</p>
+              <h3>筛选条件</h3>
+            </div>
+            <section class="filters">
+              <label>
+                <span>作品文件</span>
+                <select id="fileFilter">
+                  <option value="">全部文件</option>
+                </select>
+              </label>
+              <label>
+                <span>校对状态</span>
+                <select id="statusFilter">
+                  <option value="">全部</option>
+                </select>
+              </label>
+              <label>
+                <span>校对人</span>
+                <select id="reviewerFilter">
+                  <option value="">全部校对人</option>
+                </select>
+              </label>
+              <label class="filters-span-2">
+                <span>搜索</span>
+                <input id="queryFilter" type="search" placeholder="标题、ID、正文、备注" />
+              </label>
+            </section>
+          </section>
+        </section>
+
+	        <header class="detail-header">
+	          <div>
+	            <p class="eyebrow" id="entryPath">请选择条目</p>
+	            <h2 id="entryTitle">等待选择</h2>
+	            <p class="subtitle" id="entryMeta"></p>
+	          </div>
+	          <div class="detail-actions">
+	            <button id="createEntryButton" type="button">插入新条目</button>
+	            <button id="deleteEntryButton" type="button">删除条目</button>
+	          </div>
+	        </header>
+
+        <section class="panel meta-panel">
+          <div class="section-title meta-title">
+            <div>
+              <p class="eyebrow">Metadata</p>
+              <h3>条目信息</h3>
+            </div>
+            <button id="saveMetadataButton" type="button">保存元数据</button>
+          </div>
+          <section class="meta-grid" id="metaGrid"></section>
+        </section>
+
+        <section class="workspace">
+          <div class="text-compare">
+            <div class="compare-toolbar">
+              <div class="compare-toolbar-copy">
+                <p class="eyebrow">Editor</p>
+                <h3>原文与白话编辑区</h3>
+              </div>
+              <div class="nav-actions">
+                <button id="prevButton" type="button">上一条</button>
+                <button id="nextButton" type="button">下一条</button>
+              </div>
+            </div>
+
+            <article class="panel text-panel">
+              <div class="panel-head">
+                <h3>原文</h3>
+                <button id="resetOriginalButton" type="button">恢复原始</button>
+              </div>
+              <p class="text-hint">这里可以直接编辑原文；保存后会写回当前 Markdown 条目。</p>
+              <textarea id="originalText" class="text-body text-editor" spellcheck="false">请选择左侧条目。</textarea>
+            </article>
+
+            <article class="panel text-panel">
+              <div class="panel-head">
+                <h3>白话</h3>
+                <button id="resetTranslationButton" type="button">恢复原始</button>
+              </div>
+              <p class="text-hint">这里可以直接编辑白话；没有白话的条目也可以直接补写。</p>
+              <textarea id="translationText" class="text-body text-editor" spellcheck="false">请选择左侧条目。</textarea>
+            </article>
+          </div>
+
+          <section class="panel review-panel">
+            <div class="panel-head">
+              <h3>校对操作</h3>
+              <span id="savedAt">未保存</span>
+            </div>
+
+            <form id="reviewForm">
+              <label>
+                <span>当前状态</span>
+                <div class="read-only-box" id="statusDisplay">-</div>
+              </label>
+
+              <label>
+                <span>当前占用</span>
+                <div class="read-only-box" id="lockDisplay">-</div>
+                <p class="field-hint" id="lockHint">请选择条目后查看占用状态。</p>
+              </label>
+
+              <label>
+                <span>校对人</span>
+                <select id="reviewerInput" name="reviewer">
+                  <option value="">请选择校对人</option>
+                </select>
+              </label>
+
+              <label>
+                <span>备注</span>
+                <textarea
+                  id="noteInput"
+                  name="note"
+                  rows="4"
+                  placeholder="补充说明、争议点、待查项"
+                ></textarea>
+              </label>
+
+              <div class="form-actions">
+                <button
+                  id="confirmButton"
+                  type="button"
+                  title="已核对当前原文和白话，确认内容无需修改。点击后将记录校对人、校对时间，并标记为“已校对”。"
+                >
+                  确认无误
+                </button>
+                <button
+                  id="saveChangesButton"
+                  type="button"
+                  title="保存当前对原文或白话的修改，并写回 Markdown。点击后将记录校对人、校对时间，并标记为“已校对”。"
+                >
+                  保存修改
+                </button>
+                <button id="resetButton" type="button">恢复当前内容</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+*
+!.dockerignore
+!Dockerfile
+!README_校验工具.md
+!verify-app/
+!verify-app/**
+!校验初始版_作品层_md/
+!校验初始版_作品层_md/**

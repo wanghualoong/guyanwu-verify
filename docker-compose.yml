@@ -1,0 +1,16 @@
+services:
+  verify-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: guyanwu-verify
+    restart: unless-stopped
+    ports:
+      - "${VERIFY_PORT:-3080}:8080"
+    environment:
+      PORT: 8080
+      HOST: 0.0.0.0
+      LOCK_TTL_MS: "${LOCK_TTL_MS:-900000}"
+    volumes:
+      - ./校验初始版_作品层_md:/app/校验初始版_作品层_md
+      - ./verify-app/data/reviewers.json:/app/verify-app/data/reviewers.json

@@ -1,0 +1,12 @@
+{
+  "name": "guyanwu-verify-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "resegment": "node scripts/resegment-markdown.js",
+    "rzy:append": "node scripts/rebuild-rzy-from-ctext.js --append-missing",
+    "rzy:rebuild": "node scripts/rebuild-rzy-from-ctext.js"
+  }
+}
